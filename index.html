@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja" data-mode="web">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>解体届出アプリ（ウェブ版）</title>
+<meta name="claude:search" content="解体工事の届出書類を作るウェブアプリ。現場の情報を画面で入れると、建設リサイクル届、工程表、委任状、石綿の掲示、特定建設作業や道路使用の下書き、提出前チェックをパソコンのフォルダに自動で作る。濃い緑の左側に現場の一覧、白い右側に入力画面がある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#14201c,#e8efe9);--mute:light-dark(#5b6a64,#9fb0a8);
+--line:light-dark(#d9e2dd,#2a3a34);--soft:light-dark(#f3f7f4,#16221d);
+--g:#00463c;--g2:light-dark(#00463c,#0b5a4d);--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#1d7a46,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc4a8;outline-offset:2px}
+button.main{background:var(--coral);border-color:var(--coral);color:#1b0b07;font-weight:700}
+button.dark{background:var(--g);border-color:var(--g);color:#fff}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{background:var(--g);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:14px}
+nav h1{font-size:22px;color:var(--lime)}
+nav .root{font-size:13px;color:#b9d6cc;word-break:break-all}
+nav .list{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
+nav .list button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:#fff;font-size:15px}
+nav .list button[aria-current=true]{background:#e6f5c8;color:#00332b;font-weight:700}
+nav .list button:hover{background:#0b5f52}
+nav .list button[aria-current=true]:hover{background:#e6f5c8}
+nav .list small{display:block;font-size:13px;opacity:.75}
+nav .btns{display:grid;gap:8px}
+nav .btns button{background:#0b5f52;border-color:#2c7b6c;color:#fff}
+nav>button{background:transparent;border-color:#2c7b6c;color:#fff}
+nav .btns button.main{background:var(--coral);border-color:var(--coral);color:#1b0b07}
+main{padding:24px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+.top h2{font-size:clamp(26px,3.4vw,40px)}
+.saved{font-size:14px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line);margin-bottom:22px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;padding:0 14px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--g);color:#fff;font-weight:700}
+.grp{margin:0 0 28px}
+.grp h3{font-size:19px;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px 20px}
+.f label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.f.filled input,.f.filled select{border-color:light-dark(#9cc7b5,#2f6b58)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--soft);text-align:left;font-weight:500;padding:8px;border:1px solid var(--line);white-space:nowrap}
+td{border:1px solid var(--line);padding:3px}
+td input,td select{border:0;min-height:40px;border-radius:0;min-width:110px}
+td input[type=text]{min-width:190px}
+td.x{width:44px;text-align:center}
+.tblbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.note{color:var(--mute);font-size:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:var(--bg)}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;font-size:14px;font-weight:700}
+.p-hold{background:#ffe0da;color:#8a1d0c}.p-ok{background:#d9f2e3;color:#0d5a2f}.p-no{background:light-dark(#eceeed,#2a302d);color:var(--mute)}
+.card h3{font-size:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.card ul{margin:6px 0 0;padding-left:1.3em}
+.card li{margin:2px 0}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:2px 12px;font-size:15px}
+.kv b{font-weight:500;color:var(--mute)}
+.hero{background:var(--g);color:#fff;border-radius:16px;padding:28px clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:24px}
+.hero h2{font-size:clamp(28px,3.6vw,44px);color:var(--lime);margin-bottom:10px}
+.hero p{margin:0 0 14px;color:#d6e9e1}
+.flow{display:grid;gap:8px}
+.flow div{background:#0b5f52;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.flow b{background:var(--lime);color:#00332b;border-radius:99px;width:28px;height:28px;display:grid;place-items:center;flex:none;font-family:"Inter Tight",sans-serif}
+.files{display:grid;gap:6px}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.file span{flex:1}
+.status{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(420px,90vw);box-shadow:0 6px 24px #0004}
+.status:empty{display:none}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--bg);border-radius:14px;padding:22px;width:min(520px,100%);display:grid;gap:14px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.err{color:#c0321b;font-weight:500}
+.gantt{display:grid;gap:4px;margin:10px 0 4px}
+.gantt div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.gantt i{display:block;height:16px;border-radius:4px;background:var(--g2)}
+.gantt i.t{background:var(--coral)}
+.welcome{max-width:760px;margin:12vh auto;padding:0 20px}
+.welcome h1{font-size:clamp(30px,4vw,46px);margin-bottom:14px;color:var(--g)}
+:root[data-theme=dark] .welcome h1{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .welcome h1{color:var(--lime)}}
+@media(max-width:820px){#app{grid-template-columns:1fr}nav .list{max-height:220px}.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot" class="welcome">
+  <h1>解体届出アプリ</h1>
+  <p>現場の情報を入れて「書類を作る」を押すと、届出書・工程表・委任状・提出前チェックが、パソコンのフォルダに自動で入ります。</p>
+  <p id="bootMsg" class="note">準備しています…</p>
+  <div id="bootBtns"></div>
+</div>
+<div id="app" hidden>
+  <nav>
+    <h1>解体届出</h1>
+    <div class="root" id="rootPath"></div>
+    <div class="btns">
+      <button class="main" id="newSite">＋ 新しい現場</button>
+      <button id="sampleBtn">見本の現場を入れる</button>
+      <button id="masterBtn">会社の情報</button>
+    </div>
+    <div class="list" id="siteList" aria-label="現場の一覧"></div>
+    <button id="openRoot" class="small">フォルダを開く</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="dlg" id="dlg" hidden><div id="dlgBody"></div></div>
+<div class="status" id="status" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
